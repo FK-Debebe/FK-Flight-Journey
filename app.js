@@ -21,14 +21,14 @@ function layoutLabels(){for(const m of Object.values(markers))m.unbindTooltip();
 if(!$('routes').checked||!$('distances').checked)return;
 for(const {points,nm} of [...routeDistances].sort((a,b)=>b.nm-a.nm)){
  const a=map.latLngToContainerPoint(points[0]),b=map.latLngToContainerPoint(points[1]),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),text=Math.round(nm)+' NM';
- const w=text.length*6.5+4,h=14;if(len<w+12)continue;
+ const w=text.length*11+8,h=22;if(len<w+12)continue;
  let angle=Math.atan2(dy,dx);if(angle>Math.PI/2)angle-=Math.PI;if(angle< -Math.PI/2)angle+=Math.PI;
  const bw=Math.abs(Math.cos(angle))*w+Math.abs(Math.sin(angle))*h,bh=Math.abs(Math.sin(angle))*w+Math.abs(Math.cos(angle))*h;
- for(const t of [0.5,0.4,0.6,0.3,0.7]){let placed=false;for(const side of [-1,1]){
- const x=a.x+dx*t+side*(-dy/len)*11,y=a.y+dy*t+side*(dx/len)*11,box={x:x-bw/2-2,y:y-bh/2-2,w:bw+4,h:bh+4};
+ for(const t of [0.5,0.38,0.62,0.28,0.72]){
+ const x=a.x+dx*t,y=a.y+dy*t,box={x:x-bw/2-2,y:y-bh/2-2,w:bw+4,h:bh+4};
  if(box.x<0||box.y<0||box.x+box.w>size.x||box.y+box.h>size.y||occupied.some(o=>overlaps(o,box)))continue;
- occupied.push(box);L.marker(map.containerPointToLatLng([x,y]),{interactive:false,keyboard:false,icon:L.divIcon({className:'distance-icon',iconSize:[w,h],iconAnchor:[w/2,h/2],html:`<span style="transform:rotate(${angle}rad)">${text}</span>`})}).addTo(distanceLayer);placed=true;break;
- }if(placed)break;}
+ occupied.push(box);L.marker(map.containerPointToLatLng([x,y]),{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'distance-icon',iconSize:[w,h],iconAnchor:[w/2,h/2],html:`<span style="transform:rotate(${angle}rad)">${text}</span>`})}).addTo(distanceLayer);break;
+ }
 }
 }
 map.on('moveend zoomend resize',layoutLabels);
