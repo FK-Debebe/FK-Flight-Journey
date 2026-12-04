@@ -4,3 +4,5 @@
 /* V1.1: full-width map, responsive airport list below. */
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 18px}
 @media(max-width:760px){.side{max-height:none}}
+
+.welcome{text-align:center;padding:32px 15px}.welcome h2{font-size:clamp(22px,4vw,32px)}.tag{font-size:12px;white-space:nowrap}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before{display:none}details{margin:10px 0;color:#34536b}#drop input{max-width:100%}
