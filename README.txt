@@ -30,3 +30,7 @@ V1.4.5: Minimal schematic route bends with five-pixel marker clearance, bounded 
 V1.5: Export PNG in the map toolbar saves the current viewport and visible overlays with a branded header, selected period and map-provider attribution. Export is local; visible chart tiles are fetched using CORS. Missing/blocked tiles require confirmation and are flagged in the exported image. Review before sharing. No personal name or aircraft registration is added.
 
 V1.5.1: Added FK ATC COM Trainer link in shared header navigation. Opens https://atc.fwdskillzone.com/ in a new tab; no changes to logbook data, map or PNG export logic.
+
+V1.5.3: Airport colors and size reflect filtered destination arrivals. 5+ teal, 3–4 orange, 2 purple, 1 green, 0 gray. Local flights and intermediate identifiers excluded. Older snapshots infer final destination; reimport complete CSV for explicit To field. Legend above Logged Airports and in PNG footer.
+
+V1.5.3: Airport labels now try to avoid route lines and prefer clear positions around each airport before using a fallback position.

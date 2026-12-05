@@ -41,3 +41,6 @@ body{padding:0;background:#f1f5f9}.brand-header{margin:8px 10px 0;border-radius:
 
 /* V1.5.1: external trainer navigation link */
 .brand-header nav .trainer-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:4px 10px;border:1px solid #75bcd9;border-radius:7px;background:#087da8;color:#fff;font:600 12px system-ui,sans-serif;text-decoration:none;line-height:normal}.brand-header nav .trainer-link:hover{background:#096a91}.brand-header nav .trainer-link:focus-visible{outline:2px solid #fff;outline-offset:2px}.brand-header nav .trainer-link svg{flex:none}@media(max-width:760px){.brand-header nav .trainer-link{font-size:11px;padding:4px 6px}}
+
+/* V1.5.2: arrival frequency legend above Logged Airports */
+.visit-legend{padding:7px 10px;background:#fff;color:#14334d;font-size:11px;border-bottom:1px solid #d5e3ee}.visit-legend[hidden]{display:none}.visit-legend strong{display:block;margin-bottom:4px}.visit-legend-items{display:flex;gap:10px;flex-wrap:wrap}.visit-legend-items span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.visit-legend-items i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #ffffff;box-shadow:0 0 0 1px #c5d0db}.visit-legend small{display:block;color:#53697a;margin-top:4px}.side #list .airport:before{background:var(--visit-color,#64748b)}
