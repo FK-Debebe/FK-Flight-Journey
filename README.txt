@@ -22,3 +22,5 @@ V1.4.1: Compact aviation sunset banner using aviation-banner.jpg, connected tool
 V1.4.2: Single scrollable toolbar, dynamic newest-first Year dropdown, map-local Fit airports and Filters. Schematic routes bend around unrelated markers or use gaps when necessary; direct distances remain unchanged.
 
 V1.4.3: Normal map frame fills the available viewport below the header, with explicit flex sizing and resize handling. Existing fullscreen fitting is retained.
+
+V1.4.4: Fit airports uses balanced 16–28 pixel viewport padding without reserving a full-width strip for the floating airport panel. Fractional zoom precision increased to 0.05. Collapse the airport panel if it covers an airport.
