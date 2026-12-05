@@ -34,3 +34,5 @@ V1.5.1: Added FK ATC COM Trainer link in shared header navigation. Opens https:/
 V1.5.3: Airport colors and size reflect filtered destination arrivals. 5+ teal, 3–4 orange, 2 purple, 1 green, 0 gray. Local flights and intermediate identifiers excluded. Older snapshots infer final destination; reimport complete CSV for explicit To field. Legend above Logged Airports and in PNG footer.
 
 V1.5.3: Airport labels now try to avoid route lines and prefer clear positions around each airport before using a fallback position.
+
+V1.5.4: Visit colors, sizes, and counts use every inbound connection in the recorded From/To sequence, including intermediate destinations and returns to the starting airport. Local circuits excluded. Counts are not verified landings. Existing saved paths work without reimporting.
