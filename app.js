@@ -83,4 +83,47 @@ function fallback(on){expanded=on;frame.classList.toggle('expanded',on);document
 fullButton.onclick=async()=>{if(expanded){fallback(false);return;}if(document.fullscreenElement===frame){await document.exitFullscreen();return;}try{if(!frame.requestFullscreen)throw Error('Fullscreen unavailable');await frame.requestFullscreen();}catch(e){fallback(true);}};
 document.addEventListener('fullscreenchange',syncFull);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded)fallback(false);});if(window.ResizeObserver){const observer=new ResizeObserver(()=>{resizeMap();scheduleFullFit();});observer.observe($('map'));observer.observe(document.querySelector('.brand-header'));}window.addEventListener('resize',resizeMap);map.on('dragstart',()=>{fullFitPending=false;clearTimeout(fullFitTimer);});
 
+
+// V1.5: local canvas export. Re-fetch only visible map tiles with CORS; never upload flight data.
+function exportTile(url){return new Promise(resolve=>{const im=new Image();let done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timeout);resolve(v);};const timeout=setTimeout(()=>finish(null),12000);im.crossOrigin='anonymous';im.onload=()=>finish(im);im.onerror=()=>finish(null);im.src=url;});}
+function captureExport(){
+ const host=map.getContainer(),r=host.getBoundingClientRect(),size=map.getSize(),W=size.x,H=size.y;
+ if(W<100||H<100)throw Error('Open the map before exporting.');
+ const sx=W/r.width,sy=H/r.height;
+ const box=el=>{const b=el.getBoundingClientRect();return {x:(b.left-r.left)*sx,y:(b.top-r.top)*sy,w:b.width*sx,h:b.height*sy};};
+ const visible=b=>b.w>0&&b.h>0&&b.x<W&&b.y<H&&b.x+b.w>0&&b.y+b.h>0;
+ const selected=$('base').value,active=[street,sec,tac].filter(l=>map.hasLayer(l));
+ const tileGroups=active.map(l=>({name:l===street?'Street map':l===sec?'FAA Sectional':'FAA TAC',tiles:[...l.getContainer().querySelectorAll('img.leaflet-tile')].filter(im=>im.classList.contains('leaflet-tile-loaded')&&im.complete&&im.naturalWidth>0).map(im=>({url:im.currentSrc||im.src,...box(im),z:Number(im.parentElement.style.zIndex)||0})).filter(visible).sort((a,b)=>a.z-b.z),loading:l.isLoading()}));
+ const pt=ll=>{const p=map.latLngToContainerPoint(ll);return [p.x,p.y];};
+ const paths=routePaths.map(o=>{const ll=o.line.getLatLngs();const parts=ll.length&&Array.isArray(ll[0])?ll:[ll];return parts.filter(p=>p.length>1).map(p=>p.map(pt));}).flat();
+ const dots=Object.values(markers).map(m=>({p:pt(m.getLatLng()),r:m.getRadius(),color:m.options.fillColor}));
+ const labels=Object.entries(markers).flatMap(([text,m])=>{const el=m.getTooltip()?.getElement();return el?[{text,...box(el)}]:[];}).filter(visible);
+ const distances=[];distanceLayer.eachLayer(m=>{const el=m.getElement()?.querySelector('span');if(!el)return;const match=el.style.transform.match(/rotate\(([-\d.eE+]+)rad\)/);distances.push({text:el.textContent,p:pt(m.getLatLng()),angle:match?Number(match[1]):0});});
+ const title=year==='All'?'All years':year,month=$('month').value,airport=$('airport').value;
+ const period=title+(month!=='All'?' · Month '+month:'')+(airport!=='All'?' · '+airport:'')+($('aircraft').value!=='All'?' · Aircraft filter applied':'')+(cut?' · Through '+cut:'')+(sample?' · Fictional sample':'');
+ return {W,H,tileGroups,paths,dots,labels,distances,period,title,selected,chart:$('base').selectedOptions[0].textContent,attribution:active.map(l=>l.getAttribution()).join(' | ')};
+}
+async function exportMapPNG(){
+ const button=$('exportPNG');if(button.disabled)return;button.disabled=true;button.textContent='Exporting…';
+ try{
+  if(!Object.keys(markers).length)throw Error('No mapped airports to export.');
+  const snapshot=captureExport(),{W,H}=snapshot;
+  const groups=await Promise.all(snapshot.tileGroups.map(async g=>({...g,tiles:await Promise.all(g.tiles.map(async t=>({...t,image:await exportTile(t.url)})))})));
+  const problems=groups.filter(g=>g.loading||!g.tiles.length||g.tiles.some(t=>!t.image)).map(g=>g.name);
+  if(!groups.some(g=>g.tiles.some(t=>t.image)))throw Error('Map tile export is blocked or unavailable. Try another chart or use your browser screenshot.');
+  if(problems.length&&!confirm('Some map tiles may be missing or blocked for export ('+problems.join(', ')+'). Save the available map with a warning?'))return;
+  const scale=Math.min(2,4096/Math.max(W,H+104)),head=60,foot=44,c=document.createElement('canvas');c.width=Math.round(W*scale);c.height=Math.round((H+head+foot)*scale);const x=c.getContext('2d');if(!x)throw Error('Canvas unavailable.');x.scale(c.width/W,c.height/(H+head+foot));
+  x.fillStyle='#103b62';x.fillRect(0,0,W,head);x.fillStyle='#fff';x.font='bold '+Math.min(23,Math.max(12,W/26))+'px system-ui,sans-serif';x.fillText('FK Flight Journey - Flight Map Creator',12,25,W-24);x.font='13px system-ui,sans-serif';x.fillStyle='#d8e8f5';x.fillText(snapshot.period+' · '+snapshot.chart,12,45,W-24);
+  x.save();x.translate(0,head);x.beginPath();x.rect(0,0,W,H);x.clip();x.fillStyle='#e5ebef';x.fillRect(0,0,W,H);
+  for(const g of groups)for(const t of g.tiles)if(t.image)x.drawImage(t.image,t.x,t.y,t.w,t.h);
+  x.lineCap='round';x.lineJoin='round';for(const [color,width] of [['#27211c',4],['#ff5700',2.5]]){x.strokeStyle=color;x.lineWidth=width;for(const part of snapshot.paths){x.beginPath();part.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();}}
+  for(const d of snapshot.dots){x.beginPath();x.arc(d.p[0],d.p[1],d.r,0,Math.PI*2);x.fillStyle=d.color;x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();}
+  x.font='bold 12px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';for(const l of snapshot.labels){x.fillStyle='#fff';x.strokeStyle='#34536b';x.lineWidth=1;x.beginPath();if(x.roundRect)x.roundRect(l.x,l.y,l.w,l.h,4);else x.rect(l.x,l.y,l.w,l.h);x.fill();x.stroke();x.fillStyle='#14334d';x.fillText(l.text,l.x+l.w/2,l.y+l.h/2,l.w-4);}
+  x.font='800 14px system-ui,sans-serif';for(const d of snapshot.distances){x.save();x.translate(...d.p);x.rotate(d.angle);x.strokeStyle='#09131c';x.lineWidth=3;x.strokeText(d.text,0,0);x.fillStyle='#fff';x.fillText(d.text,0,0);x.restore();}x.restore();
+  x.fillStyle='#103b62';x.fillRect(0,H+head,W,foot);x.textAlign='left';x.textBaseline='alphabetic';x.font='bold 12px system-ui,sans-serif';x.fillStyle='#fff';x.fillText('Created with FK Flight Journey · FWDskillzone.com',10,H+head+14,W-20);x.font='10px system-ui,sans-serif';x.fillText(snapshot.attribution,10,H+head+27,W-20);x.fillText('Schematic connections · Not for navigation'+(problems.length?' · Some chart tiles unavailable':''),10,H+head+39,W-20);
+  const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG encoding failed.')),'image/png'));const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FK-Flight-Journey-'+(snapshot.title==='All years'?'All-years':snapshot.title)+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch(e){alert('Unable to export map: '+e.message);}finally{button.disabled=false;button.textContent='⇩ Export PNG';}
+}
+$('exportPNG').onclick=exportMapPNG;
+
 (async()=>{basemap();try{db=await openDB();local=await load();}catch(e){$('message').textContent='Persistent browser storage unavailable: '+e.message;}refresh();})();

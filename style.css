@@ -35,3 +35,9 @@ body{padding:0;background:#f1f5f9}.brand-header{margin:8px 10px 0;border-radius:
 #mapFrame:fullscreen,#mapFrame.expanded{height:100%;min-height:0}
 #mapFrame.expanded{height:100dvh}
 #mapFrame:fullscreen #map,#mapFrame.expanded #map{flex:1 1 0;height:0;min-height:0}
+
+/* V1.5: keep export next to full-screen in the existing single-row toolbar. */
+#mapFrame .map-controls #exportPNG{margin-left:auto;background:#125a88;color:white;border-color:#125a88;font-weight:600}#mapFrame .map-controls #fullscreen{margin-left:0}#exportPNG:disabled{opacity:.65;cursor:wait}
+
+/* V1.5.1: external trainer navigation link */
+.brand-header nav .trainer-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:4px 10px;border:1px solid #75bcd9;border-radius:7px;background:#087da8;color:#fff;font:600 12px system-ui,sans-serif;text-decoration:none;line-height:normal}.brand-header nav .trainer-link:hover{background:#096a91}.brand-header nav .trainer-link:focus-visible{outline:2px solid #fff;outline-offset:2px}.brand-header nav .trainer-link svg{flex:none}@media(max-width:760px){.brand-header nav .trainer-link{font-size:11px;padding:4px 6px}}
