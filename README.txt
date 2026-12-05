@@ -1,4 +1,4 @@
-FK Flight Journey V1.3.6
+FK Flight Journey - Flight Map Creator V1.4.1
 Upload index.html, style.css, app.js and README.txt to GitHub Pages. Delete flight_data.json and airports.json from the previous version; this version does not use them. Previously public data remains in Git history; follow GitHub sensitive-data removal guidance or recreate repository if appropriate. No personal logbook is included. Import a full ForeFlight CSV; data is stored locally in IndexedDB. Sample is fictional and temporary. Backups contain private data; keep them private. Airport lookup downloads the generic OurAirports catalog. FAA and street map tiles require internet. Not for navigation.
 
 Three tabs share one application state. Home contains the map and dynamic year buttons; Logbook Management contains all-logbook totals, annual hours, import and backups; How to Use contains instructions. Fullscreen supports native browser mode and expanded fallback. CSS and JS URLs are versioned.
@@ -14,3 +14,9 @@ V1.3.4: Distance labels enlarged to 14 px bold with a subtle white text halo (no
 V1.3.5: Distance labels moved directly onto route lines and changed to high-contrast white text with a dark halo for readability over charts and route colors.
 
 V1.3.6: Distance labels use measured text widths, rotated collision footprints, short-route priority and a dense search along each route. Route popups show direct distance even when labels cannot fit.
+
+V1.4: aviation header, compact map toolbar with dynamic years and Filters popover, larger map, collapsible bottom-left Logged Airports overlay, overlay-aware label placement and fit padding. Three navigation tabs and all existing local logbook functions remain. On narrow screens the toolbar wraps.
+
+V1.4.1: Compact aviation sunset banner using aviation-banner.jpg, connected toolbar and map, retained navigation and all map controls. Deploy all five files together.
+
+V1.4.2: Single scrollable toolbar, dynamic newest-first Year dropdown, map-local Fit airports and Filters. Schematic routes bend around unrelated markers or use gaps when necessary; direct distances remain unchanged.
