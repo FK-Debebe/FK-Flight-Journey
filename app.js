@@ -21,14 +21,14 @@ function greatCircleNM(a,b){const rad=Math.PI/180,dlat=(b[0]-a[0])*rad,dlon=(b[1
 function clearRoute(A,B,obstacles){
  const dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);if(len<1)return [];
  const ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
- const near=obstacles.map(o=>({...o,t:(o.x-A.x)*ux+(o.y-A.y)*uy,n:(o.x-A.x)*nx+(o.y-A.y)*ny})).filter(o=>o.t>-o.r&&o.t<len+o.r&&Math.abs(o.n)<o.r+40);
+ const near=obstacles.map(o=>({...o,t:(o.x-A.x)*ux+(o.y-A.y)*uy,n:(o.x-A.x)*nx+(o.y-A.y)*ny})).filter(o=>o.t>-o.r&&o.t<len+o.r&&Math.abs(o.n)<o.r+16);
  const bumps=[];const offset=t=>bumps.reduce((s,b)=>s+(Math.abs(t-b.t)<b.w?b.h*(1+Math.cos(Math.PI*(t-b.t)/b.w))/2:0),0);
  for(const o of near.sort((a,b)=>a.t-b.t)){
-  if(o.t<=0||o.t>=len||Math.abs(offset(o.t)-o.n)>=o.r+3)continue;
-  const w=Math.min(o.t,len-o.t,Math.max(o.r*3,30));if(w<o.r*1.1)continue;
-  const current=offset(o.t),sign=current-o.n>=0?1:-1;bumps.push({t:o.t,w,h:o.n+sign*(o.r+5)-current});
+  if(o.t<=0||o.t>=len||Math.abs(offset(o.t)-o.n)>=o.r)continue;
+  const w=Math.min(o.t,len-o.t,Math.max(o.r*2.5,20));if(w<o.r*1.5)continue;
+  const current=offset(o.t),sign=current-o.n>=0?1:-1;const target=o.n+sign*(o.r+1);if(Math.abs(target)>o.r+1||Math.abs(target-current)>o.r+1)continue;bumps.push({t:o.t,w,h:target-current});
  }
- const nodes=[A];if(bumps.length){const steps=Math.min(2000,Math.ceil(len/4));for(let i=1;i<steps;i++){const t=len*i/steps,v=offset(t);nodes.push({x:A.x+ux*t+nx*v,y:A.y+uy*t+ny*v});}}nodes.push(B);
+ const nodes=[A];if(bumps.length){const steps=Math.min(2000,Math.ceil(len/4));for(let i=1;i<steps;i++){const t=len*i/steps,v=Math.max(-19,Math.min(19,offset(t)));nodes.push({x:A.x+ux*t+nx*v,y:A.y+uy*t+ny*v});}}nodes.push(B);
  // Clip any residual intersections, including near-coincident airports, instead of drawing a misleading connection.
  const pieces=[];let current=[];
  for(let i=1;i<nodes.length;i++){
@@ -38,7 +38,7 @@ function clearRoute(A,B,obstacles){
  }
  return pieces;
 }
-function layoutRoutes(){routeDistances=[];const obstacles=Object.entries(markers).map(([id,m])=>{const p=map.latLngToContainerPoint(m.getLatLng());return {id,x:p.x,y:p.y,r:m.getRadius()+15};});for(const r of routePaths){const [a,b]=r.points.map(p=>map.latLngToContainerPoint(p));const pieces=clearRoute(a,b,obstacles.filter(o=>o.id!==r.a&&o.id!==r.b));const geo=pieces.map(part=>part.map(p=>map.containerPointToLatLng([p.x,p.y])));r.outline.setLatLngs(geo);r.line.setLatLngs(geo);if(r.nm>20)routeDistances.push({pieces,nm:r.nm});}}
+function layoutRoutes(){routeDistances=[];const obstacles=Object.entries(markers).map(([id,m])=>{const p=map.latLngToContainerPoint(m.getLatLng());return {id,x:p.x,y:p.y,r:m.getRadius()+5};});for(const r of routePaths){const [a,b]=r.points.map(p=>map.latLngToContainerPoint(p));const pieces=clearRoute(a,b,obstacles.filter(o=>o.id!==r.a&&o.id!==r.b));const geo=pieces.map(part=>part.map(p=>map.containerPointToLatLng([p.x,p.y])));r.outline.setLatLngs(geo);r.line.setLatLngs(geo);if(r.nm>20)routeDistances.push({pieces,nm:r.nm});}}
 function layoutLabels(){for(const m of Object.values(markers))m.unbindTooltip();distanceLayer.clearLayers();$('distances').disabled=!$('routes').checked;if($('dashboard').hidden||$('home').hidden)return;layoutRoutes();const size=map.getSize(), entries=Object.entries(markers).sort((a,b)=>b[1]._airportCount-a[1]._airportCount||a[0].localeCompare(b[0])), occupied=[];const panel=$('airportPanel');if(panel&&!panel.hidden){const mr=map.getContainer().getBoundingClientRect(),pr=panel.getBoundingClientRect();if(pr.width&&pr.height)occupied.push({x:pr.left-mr.left-4,y:pr.top-mr.top-4,w:pr.width+8,h:pr.height+8});}const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;for(const [k,m] of entries){const p=map.latLngToContainerPoint(m.getLatLng()),r=m.getRadius()+3;occupied.push({x:p.x-r,y:p.y-r,w:r*2,h:r*2});}if($('labels').checked)for(const [k,m] of entries){const p=map.latLngToContainerPoint(m.getLatLng()),r=m.getRadius()+5,w=k.length*9+14,h=24;if(p.x<0||p.y<0||p.x>size.x||p.y>size.y)continue;const candidates=[['right',[r,0],p.x+r+6,p.y-h/2],['left',[-r,0],p.x-r-w-6,p.y-h/2],['top',[0,-r],p.x-w/2,p.y-r-h-6],['bottom',[0,r],p.x-w/2,p.y+r+6]];for(const [direction,offset,x,y] of candidates){const box={x:x-3,y:y-3,w:w+6,h:h+6};if(box.x<0||box.y<0||box.x+box.w>size.x||box.y+box.h>size.y||occupied.some(a=>overlaps(a,box)))continue;occupied.push(box);m.bindTooltip(k,{permanent:true,direction,offset:L.point(...offset),className:'tag'});break;}}
 if(!$('routes').checked||!$('distances').checked)return;
 // Use actual oriented label footprints instead of oversized axis-aligned boxes.

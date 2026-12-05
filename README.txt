@@ -24,3 +24,5 @@ V1.4.2: Single scrollable toolbar, dynamic newest-first Year dropdown, map-local
 V1.4.3: Normal map frame fills the available viewport below the header, with explicit flex sizing and resize handling. Existing fullscreen fitting is retained.
 
 V1.4.4: Fit airports uses balanced 16–28 pixel viewport padding without reserving a full-width strip for the floating airport panel. Fractional zoom precision increased to 0.05. Collapse the airport panel if it covers an airport.
+
+V1.4.5: Minimal schematic route bends with five-pixel marker clearance, bounded displacement, and small gaps for residual intersections. Direct distances and map fitting unchanged.
