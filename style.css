@@ -26,3 +26,12 @@ body{padding:0;background:#f1f5f9}.brand-header{margin:8px 10px 0;border-radius:
 /* V1.4.2: one horizontal toolbar, dynamic year select, map-local tools. */
 #mapFrame .map-controls{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;gap:10px;min-height:46px;align-items:center;padding:6px 12px;border-radius:9px;background:#edf4fa}
 #mapFrame .map-controls>*{flex:none;white-space:nowrap;order:0}#mapFrame .map-controls #base{width:clamp(135px,15vw,190px);max-width:none}#mapFrame .map-controls label:has(#routes),#mapFrame .map-controls .year-control{border-left:1px solid #c5d5e3;padding-left:12px}#mapFrame .map-controls #years{display:inline-block;width:110px;min-width:0;flex:none;border:1px solid #b8c7d5;padding:5px 8px;order:0}#mapFrame .map-controls #fullscreen{margin-left:auto;flex:none}.map-tools{position:absolute;z-index:900;left:12px;top:86px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}.map-tools button,.map-tools summary{font-size:12px;padding:6px 8px;background:white;border:1px solid #b8c7d5;border-radius:5px;cursor:pointer;white-space:nowrap}.map-tools details{position:relative}.map-tools .filter-popover{left:0;right:auto;top:calc(100% + 4px);max-height:45vh;overflow:auto}.map-tools summary{list-style:none}.map-tools summary::-webkit-details-marker{display:none}@media(max-width:600px){#mapFrame .map-controls{gap:7px;padding:5px 7px}.map-tools{left:10px;top:84px}#mapFrame .map-controls #fullscreen{margin-left:0}}
+
+/* V1.4.3: definite viewport-sized frame; avoid flex-basis collapsing the map. */
+#mapFrame{height:max(300px,calc(100vh - var(--frame-top,130px) - 8px));height:max(300px,calc(100dvh - var(--frame-top,130px) - 8px));min-height:0}
+#mapFrame>.map-controls{flex:0 0 auto}
+#mapFrame>.map-stage{flex:1 1 0;min-height:0}
+#mapFrame #map{flex:1 1 0;height:0;min-height:0;width:100%}
+#mapFrame:fullscreen,#mapFrame.expanded{height:100%;min-height:0}
+#mapFrame.expanded{height:100dvh}
+#mapFrame:fullscreen #map,#mapFrame.expanded #map{flex:1 1 0;height:0;min-height:0}

@@ -20,3 +20,5 @@ V1.4: aviation header, compact map toolbar with dynamic years and Filters popove
 V1.4.1: Compact aviation sunset banner using aviation-banner.jpg, connected toolbar and map, retained navigation and all map controls. Deploy all five files together.
 
 V1.4.2: Single scrollable toolbar, dynamic newest-first Year dropdown, map-local Fit airports and Filters. Schematic routes bend around unrelated markers or use gaps when necessary; direct distances remain unchanged.
+
+V1.4.3: Normal map frame fills the available viewport below the header, with explicit flex sizing and resize handling. Existing fullscreen fitting is retained.
