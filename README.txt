@@ -38,3 +38,7 @@ V1.5.3: Airport labels now try to avoid route lines and prefer clear positions a
 V1.5.4: Visit colors, sizes, and counts use every inbound connection in the recorded From/To sequence, including intermediate destinations and returns to the starting airport. Local circuits excluded. Counts are not verified landings. Existing saved paths work without reimporting.
 
 V1.5.5: CSV imports automatically retry unresolved airport coordinates twice (three total attempts), with 1.5 and 4 second delays and a 12 second timeout per catalog request. Already resolved airports are retained. If retries are exhausted, import still succeeds and unresolved identifiers remain visible in Logbook Management. Manual Resolve missing airports remains available. No change to saved data format.
+
+V1.5.6: Every airport appearing in the selected flights has a minimum of one visit. Existing inbound connection counts are unchanged when positive; departure-only and local-flight-only airports receive one visit. The gray zero-visit category is removed from the on-screen and exported PNG legends. Counts are not verified landings. No reimport required.
+
+V1.5.7: Visit colors are green for 1, purple for 2, orange for 3, and teal for 4 or more. Map and PNG legends use the updated thresholds. Existing visit counts and stored data are unchanged.
