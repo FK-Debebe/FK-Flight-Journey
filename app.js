@@ -16,9 +16,10 @@ function airportView(f,a){
  const groups=new Map(), aliases=dict(), coords=Object.assign(dict(),a);
  for(const [k,v] of Object.entries(a)){const key=airportKey(v);if(!key)continue;const group=groups.get(key)||[];group.push(k);groups.set(key,group);}
  for(const group of groups.values()){const canonical=group.filter(k=>/^[A-Z]{4}$/.test(k));if(canonical.length===1)for(const k of group)aliases[k]=canonical[0];}
- for(const [k,v] of Object.entries(knownAliases)){const ka=airportKey(a[k]),va=airportKey(a[v]);if(!ka||!va||ka===va)aliases[k]=v;}
- const canonical=k=>aliases[k]||k;
- for(const [k,v] of Object.entries(a)){const c=canonical(k);if(!coords[c])coords[c]=v;}
+ // Verified aliases take precedence over differing saved names or rounded coordinates.
+ for(const [k,v] of Object.entries(knownAliases)){aliases[k]=v;delete aliases[v];}
+ const canonical=k=>{const c=aliases[k]||k;return knownAliases[c]||c;};
+ for(const [k,v] of Object.entries(a)){const c=canonical(k);if(!airportKey(coords[c])&&airportKey(v))coords[c]=v;}
  const flights=f.map(x=>{const path=[];for(const k of x.path){const c=canonical(k);if(c!==path.at(-1))path.push(c);}return {...x,path,...(Object.prototype.hasOwnProperty.call(x,'arrival')?{arrival:x.arrival?canonical(x.arrival):null}:{})};});
  return {flights,airports:coords};
 }

@@ -44,3 +44,5 @@ V1.5.6: Every airport appearing in the selected flights has a minimum of one vis
 V1.5.7: Visit colors are green for 1, purple for 2, orange for 3, and teal for 4 or more. Map and PNG legends use the updated thresholds. Existing visit counts and stored data are unchanged.
 
 V1.5.8: Normalize known airport aliases and matching catalog records in the displayed flight view, including existing saved logbooks. Preserve raw flight records, collapse consecutive equivalent identifiers, and retain canonical catalog records in backups. Unresolved or ambiguous codes may remain separate.
+
+V1.5.9: Verified aliases always take precedence over differing cached airport names or coordinates. Canonical coordinates are preferred when valid; otherwise valid alias coordinates are reused. Existing saved logbooks are normalized on display without rewriting original flight records. Unknown aliases still require matching catalog records.
