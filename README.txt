@@ -36,3 +36,5 @@ V1.5.3: Airport colors and size reflect filtered destination arrivals. 5+ teal, 
 V1.5.3: Airport labels now try to avoid route lines and prefer clear positions around each airport before using a fallback position.
 
 V1.5.4: Visit colors, sizes, and counts use every inbound connection in the recorded From/To sequence, including intermediate destinations and returns to the starting airport. Local circuits excluded. Counts are not verified landings. Existing saved paths work without reimporting.
+
+V1.5.5: CSV imports automatically retry unresolved airport coordinates twice (three total attempts), with 1.5 and 4 second delays and a 12 second timeout per catalog request. Already resolved airports are retained. If retries are exhausted, import still succeeds and unresolved identifiers remain visible in Logbook Management. Manual Resolve missing airports remains available. No change to saved data format.
