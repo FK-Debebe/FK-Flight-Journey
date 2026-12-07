@@ -42,3 +42,5 @@ V1.5.5: CSV imports automatically retry unresolved airport coordinates twice (th
 V1.5.6: Every airport appearing in the selected flights has a minimum of one visit. Existing inbound connection counts are unchanged when positive; departure-only and local-flight-only airports receive one visit. The gray zero-visit category is removed from the on-screen and exported PNG legends. Counts are not verified landings. No reimport required.
 
 V1.5.7: Visit colors are green for 1, purple for 2, orange for 3, and teal for 4 or more. Map and PNG legends use the updated thresholds. Existing visit counts and stored data are unchanged.
+
+V1.5.8: Normalize known airport aliases and matching catalog records in the displayed flight view, including existing saved logbooks. Preserve raw flight records, collapse consecutive equivalent identifiers, and retain canonical catalog records in backups. Unresolved or ambiguous codes may remain separate.
